@@ -11,6 +11,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.TypedQuery;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public class SowDAO implements IDAO<SowDTO, Integer> {
@@ -37,6 +38,10 @@ public class SowDAO implements IDAO<SowDTO, Integer> {
             if (dto.getLitter() != null) sow.setLitter(dto.getLitter());
             if (dto.getTits() != null) sow.setTits(dto.getTits());
             if (dto.getDays() != null) sow.setDays(dto.getDays());
+            if (dto.getLastEvent() != null && dto.getLastEventDate() != null) {
+                sow.setLastEvent(dto.getLastEvent());
+                sow.setLastEventDate(LocalDate.parse(dto.getLastEventDate()));
+            }
 
             em.getTransaction().begin();
             pen.addSow(sow);
@@ -93,6 +98,10 @@ public class SowDAO implements IDAO<SowDTO, Integer> {
             if (dto.getLitter() != null) sow.setLitter(dto.getLitter());
             if (dto.getTits() != null) sow.setTits(dto.getTits());
             if (dto.getDays() != null) sow.setDays(dto.getDays());
+            if (dto.getLastEvent() != null && dto.getLastEventDate() != null) {
+                sow.setLastEvent(dto.getLastEvent());
+                sow.setLastEventDate(LocalDate.parse(dto.getLastEventDate()));
+            }
             em.getTransaction().commit();
 
             return new SowDTO(sow);

@@ -2,11 +2,14 @@ package app.dtos;
 
 import app.entities.Sow;
 import app.enums.SectionName;
+import app.enums.SowEvent;
 import app.enums.SowType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Data
@@ -22,6 +25,8 @@ public class SowDTO {
     private Integer litter;
     private Integer tits;
     private Integer days;
+    private SowEvent lastEvent;
+    private String lastEventDate;
 
     public SowDTO(Sow sow) {
         this.earmark = sow.getEarmark();
@@ -33,6 +38,11 @@ public class SowDTO {
         this.litter = sow.getLitter();
         this.tits = sow.getTits();
         this.days = sow.getDays();
+        if (sow.getLastEventDate() != null) {
+            this.lastEvent = sow.getLastEvent();
+            this.lastEventDate = sow.getLastEventDate().toString();
+            this.days = (int) ChronoUnit.DAYS.between(sow.getLastEventDate(), LocalDate.now());
+        }
     }
 
     public static List<SowDTO> toDTOList(List<Sow> sows) {

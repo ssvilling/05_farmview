@@ -8,6 +8,9 @@ import io.javalin.http.Context;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+
 public class SowController {
     private static final Logger logger = LoggerFactory.getLogger(SowController.class);
     private final SowDAO sowDAO;
@@ -36,6 +39,7 @@ public class SowController {
                 .check(s -> s.getType() != null, "Type is required: GILT, SOW, A_SOW or CARE_SOW")
                 .check(s -> s.getPenId() != null, "Pen id is required")
                 .check(this::noNegativeValues, "Values cannot be negative")
+                .check(this::validEvent, "Send both lastEvent (INSEMINATION, FARROWING or WEANING) and lastEventDate like 2026-12-10, not in the future")
                 .get();
         SowDTO created = sowDAO.create(dto);
         logger.info("Sow {} created in pen {}", created.getEarmark(), created.getPenId());
@@ -49,6 +53,7 @@ public class SowController {
                         || s.getTits() != null || s.getDays() != null,
                         "Send at least one of type, virginId, litter, tits or days")
                 .check(this::noNegativeValues, "Values cannot be negative")
+                .check(this::validEvent, "Send both lastEvent (INSEMINATION, FARROWING or WEANING) and lastEventDate like 2026-12-10, not in the future")
                 .get();
         ctx.json(sowDAO.update(dto, earmark));
     }
@@ -85,5 +90,15 @@ public class SowController {
 
     private boolean isNotNegative(Integer value) {
         return value == null || value >= 0;
+    }
+
+    private boolean validEvent(SowDTO s) {
+        if (s.getLastEvent() == null && s.getLastEventDate() == null) return true;
+        if (s.getLastEvent() == null || s.getLastEventDate() == null) return false;
+        try {
+            return !LocalDate.parse(s.getLastEventDate()).isAfter(LocalDate.now());
+        } catch (DateTimeParseException e) {
+            return false;
+        }
     }
 }
