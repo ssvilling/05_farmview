@@ -25,6 +25,11 @@ public class ApplicationConfig {
 
         Javalin app = Javalin.create(config -> {
             config.routes.beforeMatched(routes.getAccessHandler());
+            config.bundledPlugins.enableCors(cors -> {
+                cors.addRule(rule -> {
+                    rule.allowHost("http://localhost:5173");
+                });
+            });
             config.routes.apiBuilder(routes.getRoutes());
             config.registerPlugin(new RouteOverviewPlugin(c -> c.path = "/routes"));
             setExceptionHandling(config);
