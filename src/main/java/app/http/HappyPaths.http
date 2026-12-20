@@ -1,0 +1,162 @@
+@baseUrl = http://localhost:7070/api
+
+### Authenticating
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "username": "Signe", "password": "1234" }
+
+> {% client.global.set("token", response.body.token); %}
+
+### Health check
+GET {{baseUrl}}/health
+Accept: application/json
+
+### Create farm 1 with coordinates
+POST {{baseUrl}}/farms
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"name": "Gamlevælde", "latitude": 55.179, "longitude": 14.986}
+
+### Create farm 2 without coordinates
+POST {{baseUrl}}/farms
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"name": "Buggemøllen"}
+
+### Create farm 3
+POST {{baseUrl}}/farms
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"name": "Rosmanne"}
+
+### Get all farms
+GET {{baseUrl}}/farms
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Get farm 1
+GET {{baseUrl}}/farms/1
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Weather for farm 1 (24 hours)
+GET {{baseUrl}}/farms/1/weather
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Update farm 3
+PUT {{baseUrl}}/farms/3
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"name": "Rosmanne Nord", "latitude": 55.1, "longitude": 14.9}
+
+### Delete farm 3
+DELETE {{baseUrl}}/farms/3
+Authorization: Bearer {{token}}
+
+### Create section 1 on farm 1 (FARROWING, pens 1-55)
+POST {{baseUrl}}/farms/1/sections
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"name": "FARROWING"}
+
+### Create section 2 on farm 1 (MATING, pens 56-57)
+POST {{baseUrl}}/farms/1/sections
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"name": "MATING"}
+
+### Create section 3 on farm 2 (GESTATION, pens 58-64)
+POST {{baseUrl}}/farms/2/sections
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"name": "GESTATION"}
+
+### Get sections on farm 1
+GET {{baseUrl}}/farms/1/sections
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Get pens in section 2 on farm 1
+GET {{baseUrl}}/farms/1/sections/2/pens
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Create sow 1001 (A_SOW) in farrowing pen 1
+POST {{baseUrl}}/sows
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"earmark": 1001, "type": "A_SOW", "penId": 1, "virginId": 5, "litter": 2, "tits": 14}
+
+### Create sow 1002 (SOW) in farrowing pen 2
+POST {{baseUrl}}/sows
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"earmark": 1002, "type": "SOW", "penId": 2}
+
+### Create sow 1003 (GILT) in mating pen LEFT (56)
+POST {{baseUrl}}/sows
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"earmark": 1003, "type": "GILT", "penId": 56}
+
+### Get empty pens in section 1 on farm 1 (53 pens, 1 and 2 are taken)
+GET {{baseUrl}}/farms/1/sections/1/pens/empty
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Get all sows
+GET {{baseUrl}}/sows
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Get sows in section 1
+GET {{baseUrl}}/sows?section=1
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Get gilts
+GET {{baseUrl}}/sows?type=gilt
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Get sow 1001
+GET {{baseUrl}}/sows/1001
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Update sow 1003 (only litter and days)
+PUT {{baseUrl}}/sows/1003
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"litter": 1, "days": 30}
+
+### Move sow 1001 to mating pen RIGHT (57) - becomes SOW
+PUT {{baseUrl}}/sows/1001/move
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"penId": 57}
+
+### Move sow 1003 to farrowing pen 1 (empty now)
+PUT {{baseUrl}}/sows/1003/move
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"penId": 1}
+
+### Delete sow 1002
+DELETE {{baseUrl}}/sows/1002
+Authorization: Bearer {{token}}
